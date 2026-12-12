@@ -58,7 +58,7 @@ export function Header({ onOpenSettings, title = 'Mi planta', back }: Props) {
               <button
                 type="button"
                 onClick={() => onOpenSettings('simulation')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-ink-2 transition-colors duration-150 hover:border-[#3a3a3a] hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-ink-2 transition-colors duration-150 hover:border-line-hi hover:text-ink"
                 title="Los datos son simulados. Tocá para ver los controles de prueba."
               >
                 <HugeiconsIcon icon={EcoLab01Icon} size={13} aria-hidden />

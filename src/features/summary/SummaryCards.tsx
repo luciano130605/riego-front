@@ -112,7 +112,7 @@ export function OperationMode() {
           <>
             {auto ? `Avisa cuando baje de ${snapshot.settings.thresholdPct} %. El riego es manual.` : 'El riego es manual.'}
             <span className="mt-1 flex items-center gap-1.5 text-ink-3">
-              <span aria-hidden className={cn('size-1.5 rounded-full', auto ? 'bg-ok' : 'bg-[#5a5a5a]')} />
+              <span aria-hidden className={cn('size-1.5 rounded-full', auto ? 'bg-ok' : 'bg-ink-3')} />
               {auto ? 'Atento a la humedad' : 'Avisos apagados'}
             </span>
           </>
@@ -134,7 +134,7 @@ export function OperationMode() {
           <span className="mt-1 flex items-center gap-1.5 text-ink-3">
             <span
               aria-hidden
-              className={cn('size-1.5 rounded-full', state.active ? 'bg-accent' : 'bg-[#5a5a5a]')}
+              className={cn('size-1.5 rounded-full', state.active ? 'bg-accent' : 'bg-ink-3')}
             />
             {state.label}
           </span>

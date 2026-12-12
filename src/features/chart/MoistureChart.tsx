@@ -226,7 +226,7 @@ export function MoistureChart({ title, range, readings, events, now, threshold, 
           )}
 
           {/* línea de alerta */}
-          <line x1={M.l} x2={width - M.r} y1={y(threshold)} y2={y(threshold)} stroke="#777" strokeWidth="1.25" />
+          <line x1={M.l} x2={width - M.r} y1={y(threshold)} y2={y(threshold)} stroke="var(--color-alert)" strokeWidth="1.25" />
           <text
             x={width - M.r}
             y={y(threshold) - 8}
@@ -262,7 +262,7 @@ export function MoistureChart({ title, range, readings, events, now, threshold, 
 
           {active && (
             <g>
-              <line x1={x(active.t)} x2={x(active.t)} y1={M.t} y2={base} stroke="#555" strokeWidth="1" />
+              <line x1={x(active.t)} x2={x(active.t)} y1={M.t} y2={base} stroke="var(--color-line-hi)" strokeWidth="1" />
               <circle
                 cx={x(active.t)}
                 cy={y(active.moisture)}

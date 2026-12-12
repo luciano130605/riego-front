@@ -14,7 +14,7 @@ export function AutomationStatus({ onOpenSettings, className }: Props) {
   const derived = useDerived();
 
   const base = cn(
-    'group flex w-full flex-col items-start gap-2 rounded-card border border-line bg-card p-4 text-left shadow-card lg:flex-row lg:items-center lg:gap-4 lg:p-5 transition-colors duration-150 hover:border-[#3a3a3a] hover:bg-raised',
+    'group flex w-full flex-col items-start gap-2 rounded-card border border-line bg-card p-4 text-left shadow-card lg:flex-row lg:items-center lg:gap-4 lg:p-5 transition-colors duration-150 hover:border-line-hi hover:bg-raised',
     className,
   );
 

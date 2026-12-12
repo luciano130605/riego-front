@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 export function Card({ className, ...rest }: HTMLAttributes<HTMLElement>) {
   return (
     <section
-      className={cn('rounded-card border border-line bg-card p-5 shadow-card sm:p-6', className)}
+      className={cn('rounded-card border border-line bg-gradient-to-b from-raised/70 to-card p-5 shadow-card sm:p-6', className)}
       {...rest}
     />
   );

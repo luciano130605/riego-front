@@ -111,7 +111,7 @@ export function IrrigationControl() {
                   aria-hidden
                   className={cn(
                     'size-3 rounded-full',
-                    pumpOn ? 'bg-accent motion-safe:animate-pulse' : 'bg-[#5a5a5a]',
+                    pumpOn ? 'bg-accent motion-safe:animate-pulse' : 'bg-ink-3',
                   )}
                 />
               </p>
@@ -130,9 +130,10 @@ export function IrrigationControl() {
         </div>
 
         <Button
+          variant="primary"
           onClick={onClick}
           disabled={busy || apiDown}
-          className="h-12 w-full shrink-0 rounded-[16px] px-3 text-[15px] lg:h-14 lg:w-auto lg:px-5 lg:text-base"
+          className="h-12 w-full shrink-0 gap-1.5 px-3 text-[15px] whitespace-nowrap lg:h-14 lg:w-auto lg:px-6 lg:text-base"
         >
           {busy ? (
             <HugeiconsIcon icon={LoaderIcon} size={18} aria-hidden className="motion-safe:animate-spin" />

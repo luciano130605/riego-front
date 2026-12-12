@@ -22,7 +22,7 @@ type Props = {
 export function Stepper({ label, display, value, min, max, step = 1, stepFor, onChange, disabled, className }: Props) {
   const set = (v: number) => onChange(Math.min(max, Math.max(min, v)));
   const btn =
-    'grid size-11 place-items-center rounded-control text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-[#1a1a1a] disabled:text-line disabled:hover:bg-transparent disabled:hover:text-line';
+    'grid size-11 place-items-center rounded-control text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-card disabled:text-line disabled:hover:bg-transparent disabled:hover:text-line';
 
   return (
     <div

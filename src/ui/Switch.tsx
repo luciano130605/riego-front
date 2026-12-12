@@ -25,7 +25,7 @@ export function Switch({ checked, onChange, label, disabled, id }: Props) {
       <span
         className={cn(
           'relative h-7 w-12 rounded-full transition-colors duration-200',
-          checked ? 'bg-accent' : 'bg-[#3a3a3a]',
+          checked ? 'bg-accent' : 'bg-line-hi',
         )}
       >
         <span

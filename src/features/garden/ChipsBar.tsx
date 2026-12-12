@@ -22,7 +22,7 @@ export function ChipsBar({ chips, selected, onSelect }: Props) {
             onClick={() => onSelect(c.id)}
             className={cn(
               'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-medium transition-colors duration-150',
-              on ? 'border-accent bg-accent/10 text-ink' : 'border-line text-ink-2 hover:border-[#3a3a3a] hover:text-ink',
+              on ? 'border-accent bg-accent/10 text-ink' : 'border-line text-ink-2 hover:border-line-hi hover:text-ink',
             )}
           >
             {c.label}

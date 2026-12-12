@@ -4,7 +4,16 @@ import { useAutomation, useDerived, useDeviceView, useSnapshot } from '@/data/ho
 import { cn } from '@/lib/cn';
 import { Card, CardTitle } from '@/ui/Card';
 import { Skeleton } from '@/ui/Skeleton';
-import { Alert02Icon, AlertDiamondFreeIcons, CheckmarkCircle02Icon, Clock01Icon, DropletIcon, Plant02Icon, WifiOff01Icon } from '@hugeicons/core-free-icons';
+import { LevelMark, Water } from '@/ui/Water';
+import {
+  Alert02Icon,
+  AlertDiamondFreeIcons,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  DropletIcon,
+  Plant02Icon,
+  WifiOff01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 
 const STATUS_VIEW: Record<StatusKey, { icon: IconSvgElement; tone: string }> = {
@@ -21,7 +30,8 @@ const STATUS_VIEW: Record<StatusKey, { icon: IconSvgElement; tone: string }> = {
  */
 export function MoistureCard({ className }: { className?: string }) {
   const snapshot = useSnapshot();
-  const { status } = useDerived();
+  const derived = useDerived();
+  const { status } = derived;
   const auto = useAutomation();
   const { online, offlineForMs, lastReading: reading, sensor, now } = useDeviceView();
 
@@ -47,15 +57,21 @@ export function MoistureCard({ className }: { className?: string }) {
 
   // La línea de estado, en orden de importancia.
   const line = offline
-    ? { icon: WifiOff01Icon, tone: 'text-alert', text: offlineForMs !== null ? offlineSince(offlineForMs) : 'Sin conexión' }
+    ? {
+        icon: WifiOff01Icon,
+        tone: 'text-alert',
+        text: offlineForMs !== null ? offlineSince(offlineForMs) : 'Sin conexión',
+      }
     : saturated
       ? { icon: STATUS_VIEW.error.icon, tone: 'text-alert', text: SENSOR_STATE.saturated }
       : fault
         ? {
-          icon: STATUS_VIEW.error.icon,
-          tone: 'text-alert',
-          text: sensor.reason ? `${SENSOR_STATE.fault}: ${SENSOR_STATE.reason[sensor.reason].toLowerCase()}` : SENSOR_STATE.fault,
-        }
+            icon: STATUS_VIEW.error.icon,
+            tone: 'text-alert',
+            text: sensor.reason
+              ? `${SENSOR_STATE.fault}: ${SENSOR_STATE.reason[sensor.reason].toLowerCase()}`
+              : SENSOR_STATE.fault,
+          }
         : !reading
           ? { icon: WifiOff01Icon, tone: 'text-alert', text: SENSOR.empty }
           : { icon: StatusIcon, tone, text: STATUS_TEXT[status] };
@@ -64,68 +80,93 @@ export function MoistureCard({ className }: { className?: string }) {
   // (la explicación va en la línea de estado, una sola vez)
   const placeholder = 'Sin dato';
 
-  const threshold = snapshot.settings.thresholdPct;
+  const { thresholdPct: threshold, targetPct, mode } = snapshot.settings;
   const pct = reading ? Math.min(100, Math.max(0, Math.round(reading.moisture))) : 0;
+  const dry = showValue && status === 'dry';
+  // Mientras la bomba está prendida suben burbujas por el agua.
+  const last = derived.lastWater;
+  const pumpOn =
+    derived.relayMode !== 'aviso' && !!last && now >= last.t && now < last.t + last.seconds * 1000;
+  // Si no hay valor, el tanque queda vacío (apenas un fondo de agua para que se entienda qué es).
+  const level = showValue ? pct : 4;
 
   return (
-    <Card aria-labelledby="humedad-titulo" className={cn('flex min-h-[15.5rem] flex-col', className)}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <CardTitle id="humedad-titulo">Humedad del suelo</CardTitle>
-
-          <p className={cn('mt-5 flex items-baseline gap-1 leading-none tabular-nums', offline && showValue && 'opacity-70')}>
-            {showValue ? (
-              <>
-                <span className="text-[76px] font-semibold tracking-tight sm:text-[88px]">{Math.round(reading.moisture)}</span>
-                <span className="text-4xl font-medium text-ink-2">%</span>
-                {offline && (
-                  <span className="ml-2 inline-flex items-center gap-1 self-center rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-2">
-                    <HugeiconsIcon icon={Clock01Icon} size={12} aria-hidden />
-                    {SENSOR.lastData}
-                  </span>
-                )}
-              </>
-            ) : (
-              <span className="text-3xl leading-tight font-semibold text-ink-3">{placeholder}</span>
-            )}
-          </p>
+    <Card
+      aria-labelledby="humedad-titulo"
+      className={cn('flex flex-col overflow-hidden border-line-hi/60 p-0 sm:p-0', className)}
+    >
+      {/* El tanque: el agua sube hasta la humedad, con las marcas del objetivo y del umbral. */}
+      <div className="relative isolate h-[20rem] p-5 sm:h-[23rem] sm:p-6">
+        <div
+          role="progressbar"
+          aria-label="Humedad del suelo"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={showValue ? pct : undefined}
+          aria-valuetext={showValue ? `${pct} %, umbral de riego ${threshold} %` : placeholder}
+          className={cn('absolute inset-0 -z-10', offline && 'opacity-60')}
+        >
+          <Water pct={level} dry={dry} bubbles={pumpOn} />
+          {showValue && mode === 'until-target' && (
+            <LevelMark kind="target" pct={targetPct} label={`Objetivo ${targetPct} %`} />
+          )}
+          {showValue && (
+            <LevelMark kind="threshold" pct={threshold} label={auto.thresholdLabel(threshold)} />
+          )}
         </div>
 
-        <div
-          aria-hidden
-          className="grid size-20 shrink-0 place-items-center rounded-[20px] border border-line bg-raised text-ink-2 sm:size-28"
-        >
-          <HugeiconsIcon icon={Plant02Icon} strokeWidth={1.4} className="size-10 sm:size-14" />
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <CardTitle
+              id="humedad-titulo"
+              className="text-[13px] font-medium tracking-[0.14em] text-ink-2 uppercase"
+            >
+              Humedad del suelo
+            </CardTitle>
+
+            <p
+              className={cn(
+                'mt-3 flex items-baseline gap-1 leading-none tabular-nums',
+                offline && showValue && 'opacity-70',
+              )}
+            >
+              {showValue ? (
+                <>
+                  <span className="text-[104px] font-extralight tracking-[-0.06em] sm:text-[128px]">
+                    {Math.round(reading.moisture)}
+                  </span>
+                  <span className="text-4xl font-light text-ink-2">%</span>
+                  {offline && (
+                    <span className="ml-2 inline-flex items-center gap-1 self-center rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-2">
+                      <HugeiconsIcon icon={Clock01Icon} size={12} aria-hidden />
+                      {SENSOR.lastData}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-3xl leading-tight font-light text-ink-3">{placeholder}</span>
+              )}
+            </p>
+          </div>
+
+          <div
+            aria-hidden
+            className="grid size-14 shrink-0 place-items-center rounded-full border border-line-hi/70 bg-ground/40 text-accent backdrop-blur-sm sm:size-16"
+          >
+            <HugeiconsIcon icon={Plant02Icon} strokeWidth={1.5} className="size-7 sm:size-8" />
+          </div>
         </div>
       </div>
 
-      {showValue && (
-        <div className={cn('mt-5', offline && 'opacity-60')}>
-          <div
-            role="progressbar"
-            aria-label="Humedad del suelo"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={pct}
-            aria-valuetext={`${pct} %, umbral de riego ${threshold} %`}
-            className="relative h-3 w-full overflow-hidden rounded-full bg-raised ring-1 ring-line"
-          >
-            <div className={'h-full rounded-full bg-accent transition-[width] duration-700 ease-out'} style={{ width: `${pct}%` }} />
-            <div aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${threshold}%` }} />
-          </div>
-          <div className="relative mt-1 h-4 text-xs text-ink-3 tabular-nums">
-            <span className="absolute left-0">0 %</span>
-            <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${Math.min(Math.max(threshold, 12), 88)}%` }}>
-              {auto.thresholdLabel(threshold)}
-            </span>
-            <span className="absolute right-0">100 %</span>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-auto pt-4">
+      {/* Debajo del tanque: el estado y la última lectura. */}
+      <div className="mt-auto border-t border-line px-5 py-4 sm:px-6">
         <p role="status" className="flex flex-wrap items-center gap-2 text-[17px] font-semibold">
-          <HugeiconsIcon icon={line.icon} size={18} aria-hidden className={cn('shrink-0', line.tone)} />
+          <HugeiconsIcon
+            icon={line.icon}
+            size={18}
+            aria-hidden
+            className={cn('shrink-0', line.tone)}
+          />
           <span className="min-w-0">{line.text}</span>
           {apiDown && !!reading && (
             <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-2">
@@ -140,14 +181,19 @@ export function MoistureCard({ className }: { className?: string }) {
 
         {reading && (
           <p className="mt-1.5 text-[15px] text-ink-2">
-            Última lectura: <span className="font-semibold text-ink">{longDateTime(reading.t)}</span>{' '}
+            Última lectura:{' '}
+            <span className="font-semibold text-ink">{longDateTime(reading.t)}</span>{' '}
             <span className="whitespace-nowrap">({formatAgo(now - reading.t)})</span>
           </p>
         )}
-        <span className="font-semibold text-ink mt-1.5 text-[15px] text-ink-2">Actualiza en ~ 1.45min</span>
+        <p className="mt-1.5 text-[15px] font-semibold text-ink">Actualiza en ~ 1.45min</p>
 
         {/* El valor crudo sale de la misma lectura. Con una falla (ruido o lectura muy baja) no es un dato de la tierra. */}
-        {reading && <p className="mt-0.5 text-sm text-ink-3 tabular-nums">Valor crudo {fault ? 'Sin dato' : reading.raw}</p>}
+        {reading && (
+          <p className="mt-0.5 text-sm text-ink-3 tabular-nums">
+            Valor crudo {fault ? 'Sin dato' : reading.raw}
+          </p>
+        )}
       </div>
     </Card>
   );

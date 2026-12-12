@@ -4,8 +4,8 @@
   "description": "Humedad de la tierra y riego automático de tu planta",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101010",
-  "theme_color": "#101010",
+  "background_color": "#03142a",
+  "theme_color": "#03142a",
   "icons": [
     {
       "src": "/icon-192.png",
